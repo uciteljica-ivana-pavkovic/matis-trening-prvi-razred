@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="sr-Cyrl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Математички тренинг – рачунам брзо и тачно</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;800;900&display=swap&subset=cyrillic">
+<style>
+:root{--ink:#1f2a44;--mut:#5b6b8c;--card:#fff;--bg1:#dff3ff;--bg2:#fff4dc;--ok:#16a34a;--bad:#e11d48;--pri:#4f46e5;--r:22px;--sh:0 6px 18px rgba(31,42,68,.12)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%}
+body{font-family:'Nunito','Trebuchet MS',system-ui,sans-serif;font-weight:800;color:var(--ink);background:linear-gradient(160deg,var(--bg1),var(--bg2)) fixed;padding:max(10px,env(safe-area-inset-top)) 12px max(16px,env(safe-area-inset-bottom));}
+button{font:inherit;color:inherit;cursor:pointer;border:0;touch-action:manipulation;user-select:none}
+#app{max-width:720px;margin:0 auto}
+h1{font-size:clamp(22px,5.2vw,34px);line-height:1.15;margin:8px 0 4px;text-align:center;font-weight:900;color:#3b2fc9;text-shadow:0 2px 0 #fff}
+h2{font-size:clamp(20px,4.6vw,28px);margin:6px 0;font-weight:900}
+.sub{text-align:center;color:var(--mut);margin:0 0 10px;font-weight:700}
+.card{background:var(--card);border-radius:var(--r);box-shadow:var(--sh);padding:14px;margin:12px 0}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{background:#eef1fb;border-radius:999px;padding:10px 16px;font-size:16px;border:3px solid transparent;min-height:44px}
+.chip.on{background:var(--pri);color:#fff;border-color:#312e81}
+.chip small{display:block;font-weight:700;font-size:12px;opacity:.85}
+.lab{font-size:15px;color:var(--mut);margin:12px 0 6px;text-transform:uppercase;letter-spacing:.03em}
+.btn{background:var(--pri);color:#fff;border-radius:18px;padding:14px 20px;font-size:20px;box-shadow:0 5px 0 #312e81;min-height:54px}
+.btn:active{transform:translateY(3px);box-shadow:0 2px 0 #312e81}
+.btn.g{background:var(--ok);box-shadow:0 5px 0 #166534}.btn.g:active{box-shadow:0 2px 0 #166534}
+.btn.o{background:#f59e0b;box-shadow:0 5px 0 #b45309}.btn.o:active{box-shadow:0 2px 0 #b45309}
+.btn.w{background:#fff;color:var(--ink);box-shadow:0 4px 0 #cbd5e1;border:2px solid #e2e8f0}
+.btn.r{background:var(--bad);box-shadow:0 5px 0 #9f1239}
+.btn.full{width:100%}.btn:disabled{opacity:.45}
+.top{display:flex;align-items:center;gap:8px;justify-content:space-between;margin-bottom:4px}
+.pill{background:#fff;border-radius:999px;padding:8px 14px;box-shadow:var(--sh);font-size:17px;white-space:nowrap}
+.back{background:#fff;border-radius:16px;padding:10px 14px;box-shadow:var(--sh);font-size:18px;min-height:44px}
+.stats3{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:6px 0 4px}
+.lcard{display:flex;gap:12px;align-items:center;width:100%;text-align:left;background:#fff;border-radius:var(--r);box-shadow:var(--sh);padding:12px 14px;margin:10px 0;border-left:10px solid var(--c)}
+.lcard:active{transform:scale(.99)}
+.lemo{font-size:42px;line-height:1}
+.lbody{flex:1;min-width:0}
+.lt{font-size:13px;color:var(--c);letter-spacing:.06em}
+.ln{font-size:clamp(18px,4.4vw,24px);line-height:1.1}
+.ld{font-size:14px;color:var(--mut);font-weight:700;margin:2px 0 6px}
+.bar{height:14px;background:#e7ebf5;border-radius:99px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--c,var(--ok));border-radius:99px;transition:width .4s}
+.lm{font-size:14px;color:var(--mut);margin-top:4px;font-weight:700}
+.lbadge{font-size:30px}
+.big2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tile{background:#fff;border-radius:var(--r);box-shadow:var(--sh);padding:14px;text-align:left;font-size:18px;min-height:96px}
+.tile b{display:block;font-size:30px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}
+.stat{background:#f4f6fd;border-radius:16px;padding:10px;text-align:center}
+.stat b{display:block;font-size:24px}.stat span{font-size:13px;color:var(--mut)}
+/* session */
+.sbar{display:flex;gap:8px;align-items:center;margin:4px 0}
+.sbar .grow{flex:1;text-align:center;font-size:15px;line-height:1.1}
+.prog{height:16px;background:#fff;border-radius:99px;overflow:hidden;box-shadow:var(--sh)}
+.prog i{display:block;height:100%;background:var(--c);transition:width .3s}
+.task{background:#fff;border-radius:28px;box-shadow:var(--sh);padding:14px 10px;margin:10px 0;text-align:center;border:5px solid transparent;transition:border-color .2s,background .2s}
+.task.ok{border-color:var(--ok);background:#f0fdf4}.task.bad{border-color:var(--bad);background:#fff1f2}
+.eq{font-size:clamp(40px,12vw,76px);font-weight:900;line-height:1.1;letter-spacing:.02em;white-space:nowrap}
+.blank{display:inline-block;min-width:1.1em;border-bottom:.09em solid var(--pri);color:var(--pri);margin:0 .06em}
+.ans{margin:10px auto 0;max-width:300px;min-height:78px;border-radius:20px;background:#eef1fb;border:4px dashed #a5b4fc;font-size:56px;font-weight:900;line-height:70px;color:var(--ink)}
+.ans.has{border-style:solid;background:#fff;border-color:var(--pri)}
+.caret{display:inline-block;width:3px;height:.8em;background:var(--pri);vertical-align:-.08em;margin-left:2px;animation:bl 1s steps(2) infinite}
+@keyframes bl{50%{opacity:0}}
+.vert{display:inline-grid;grid-template-columns:repeat(4,64px);gap:6px;font-size:54px;font-weight:900;line-height:64px;margin:4px 0}
+.vert div{height:64px;text-align:center}
+.vert .ln2{grid-column:1/-1;height:6px;background:var(--ink);border-radius:4px;margin:2px 0}
+.vert .cell{background:#eef1fb;border:3px dashed #a5b4fc;border-radius:12px;line-height:58px;height:64px}
+.vert .cell.f{background:#fff;border:3px solid var(--pri)}
+.vert .cell.hid{visibility:hidden}
+.hint{font-size:14px;color:var(--mut);margin-top:6px;font-weight:700}
+.fb{min-height:44px;margin:6px 0;text-align:center;font-size:clamp(18px,5vw,26px);font-weight:900;display:flex;align-items:center;justify-content:center;border-radius:16px;padding:4px 8px}
+.fb.ok{color:#166534;background:#dcfce7}.fb.bad{color:#9f1239;background:#ffe4e6}.fb.info{color:#1e40af;background:#dbeafe}
+.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-width:420px;margin:8px auto}
+.pad button{background:#fff;border-radius:18px;font-size:32px;font-weight:900;height:clamp(52px,8.5vh,66px);box-shadow:0 4px 0 #cbd5e1;border:2px solid #e2e8f0}
+.pad button:active{transform:translateY(3px);box-shadow:0 1px 0 #cbd5e1;background:#eef2ff}
+.pad .bs{background:#fee2e2;border-color:#fecaca;box-shadow:0 4px 0 #fca5a5}
+.shake{animation:sh .4s}.pop{animation:pp .45s}
+@keyframes sh{20%,60%{transform:translateX(-10px)}40%,80%{transform:translateX(10px)}}
+@keyframes pp{40%{transform:scale(1.06)}}
+.ovl{position:fixed;inset:0;background:rgba(31,42,68,.55);display:flex;align-items:center;justify-content:center;padding:16px;z-index:50}
+.box{background:#fff;border-radius:26px;padding:20px;max-width:420px;width:100%;text-align:center;box-shadow:var(--sh)}
+.box p{font-size:17px;color:var(--mut);margin:6px 0 14px;font-weight:700}
+.box .row{justify-content:center}
+.res-emo{font-size:76px;line-height:1}
+.chart{display:flex;gap:4px;align-items:flex-end;overflow-x:auto;padding-bottom:4px}
+.col{flex:1;min-width:34px;text-align:center;font-size:11px;color:var(--mut)}
+.stack{height:120px;display:flex;flex-direction:column-reverse;justify-content:flex-start;background:#f4f6fd;border-radius:8px;overflow:hidden}
+.stack .c{background:var(--ok);display:block}.stack .w{background:var(--bad);display:block}
+.col b{display:block;font-size:11px}.col span{display:block;font-size:12px;color:var(--ink)}
+.mist{display:inline-block;background:#fff7ed;border:2px solid #fdba74;border-radius:14px;padding:6px 10px;margin:4px;font-size:18px}
+.mist small{color:#9a3412;font-size:12px;margin-left:4px}
+#fx{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:60}
+#fx span{position:absolute;top:-40px;font-size:30px;animation:fall 1.8s linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media (max-width:420px){.vert{grid-template-columns:repeat(4,54px);font-size:46px;line-height:54px}.vert div,.vert .cell{height:54px;line-height:48px}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="modal"></div>
+<div id="fx"></div>
+
+<script id="core">
+/* ===== ЈЕЗГРО: генератор и провера задатака (без DOM) ===== */
+var MT=(function(){
+  function ri(a,b){return a+Math.floor(Math.random()*(b-a+1));}
+  function valid(level,sub,a,b,op){
+    if(!Number.isInteger(a)||!Number.isInteger(b))return false;
+    if(a<0||b<0||a>100||b>100)return false;
+    var res=op==='+'?a+b:a-b;
+    if(res<0||res>100)return false;
+    var ua=a%10,ub=b%10;
+    switch(level){
+      case 1:return a>=1&&b>=1&&a<=10&&b<=10&&res<=10&&(op==='+'||b<=a);
+      case 2:
+        if(sub==='A'){
+          if(op==='+')return a>=10&&a<=19&&b>=1&&b<=9&&ua+b<=9;
+          return a>=11&&a<=19&&b>=1&&b<=9&&b<=ua;
+        }
+        if(sub==='B'){
+          if(op==='+')return a>=2&&a<=9&&b>=2&&b<=9&&a+b>=11;
+          return a>=11&&a<=18&&b>=2&&b<=9&&b>ua;
+        }
+        return false;
+      case 3:return a%10===0&&b%10===0&&a>=10&&b>=10;
+      case 4:
+        if(a<10||b<10||a>99||b>99)return false;
+        if(op==='+')return ua+ub<=9&&a+b<=99;
+        return ub<=ua&&a>b;
+      case 5:
+        if(a<10||b<10||a>99||b>99)return false;
+        if(op==='+')return ua+ub>=10&&a+b<=100;
+        return ub>ua&&a>b;
+    }
+    return false;
+  }
+  function base(level,sub){
+    var s=sub;
+    if(level===2&&s!=='A'&&s!=='B')s=Math.random()<.5?'A':'B';
+    if(level!==2)s=null;
+    for(var n=0;n<500;n++){
+      var op=Math.random()<.5?'+':'-',a,b,ta,tb,ua,ub;
+      if(level===1){
+        if(op==='+'){a=ri(1,9);b=ri(1,10-a);}else{a=ri(2,10);b=ri(1,a);}
+      }else if(level===2){
+        if(s==='A'){
+          if(op==='+'){ua=ri(0,8);a=10+ua;b=ri(1,9-ua);}else{ua=ri(1,9);a=10+ua;b=ri(1,ua);}
+        }else{
+          if(op==='+'){a=ri(2,9);b=ri(Math.max(2,11-a),9);}else{a=ri(11,18);b=ri(a-10+1,9);}
+        }
+      }else if(level===3){
+        if(op==='+'){a=ri(1,9)*10;b=ri(1,10-a/10)*10;}else{a=ri(2,10)*10;b=ri(1,a/10-1)*10;}
+      }else if(level===4){
+        if(op==='+'){ta=ri(1,8);tb=ri(1,9-ta);ua=ri(0,9);ub=ri(0,9-ua);}
+        else{ta=ri(1,9);tb=ri(1,ta);ua=ri(0,9);ub=ri(0,ua);}
+        if(ua===0&&ub===0)continue;
+        a=ta*10+ua;b=tb*10+ub;
+      }else{
+        if(op==='+'){ta=ri(1,8);tb=ri(1,9-ta);ua=ri(1,9);ub=ri(Math.max(1,10-ua),9);}
+        else{ta=ri(2,9);tb=ri(1,ta-1);ua=ri(0,8);ub=ri(ua+1,9);}
+        a=ta*10+ua;b=tb*10+ub;
+      }
+      if(valid(level,s,a,b,op))return{a:a,b:b,op:op,res:op==='+'?a+b:a-b,sub:s};
+    }
+    throw new Error('generator failed');
+  }
+  return{ri:ri,valid:valid,base:base};
+})();
+</script>
+
+<script>
+(function(){
+'use strict';
+/* ===== ПОДАЦИ ===== */
+var LV=[
+ null,
+ {id:1,short:'ДО 10',name:'РАЧУНАМ ДО 10',emoji:'🐣',c:'#22c55e',d:'Сабирање и одузимање до 10'},
+ {id:2,short:'ДО 20',name:'РАЧУНАМ ДО 20',emoji:'🐥',c:'#06b6d4',d:'2А без прелаза · 2Б са прелазом'},
+ {id:3,short:'ДЕСЕТИЦЕ',name:'САБИРАЊЕ И ОДУЗИМАЊЕ ДЕСЕТИЦА',emoji:'🔟',c:'#f59e0b',d:'Пуне десетице до 100'},
+ {id:4,short:'БЕЗ ПРЕЛАЗА',name:'ДВОЦИФРЕНИ БРОЈЕВИ БЕЗ ПРЕЛАЗА',emoji:'🚀',c:'#8b5cf6',d:'Двоцифрени бројеви, без прелаза преко десетице'},
+ {id:5,short:'СА ПРЕЛАЗОМ',name:'ДВОЦИФРЕНИ БРОЈЕВИ СА ПРЕЛАЗОМ',emoji:'👑',c:'#ef4444',d:'Прелаз преко десетице и позајмљивање'}
+];
+var KEY='matTrening_v1';
+function dstr(d){d=d||new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+function freshLevel(){return{solved:0,correct:0,wrong:0,msTotal:0,msCount:0,stars:0,recent:[],best:{},medal:0};}
+function fresh(){var l={};for(var i=1;i<=5;i++)l[i]=freshLevel();return{v:1,sound:true,stars:0,streakAwards:0,mastered:0,levels:l,mistakes:{},daily:{},dailyTarget:25,prefs:{},session:null};}
+var D;
+function load(){
+  try{var s=localStorage.getItem(KEY);if(s){var o=JSON.parse(s),f=fresh();for(var k in f)if(!(k in o))o[k]=f[k];for(var i=1;i<=5;i++)if(!o.levels[i])o.levels[i]=freshLevel();return o;}}catch(e){}
+  return fresh();
+}
+function persist(){
+  try{
+    var c=D.session;
+    if(S&&view==='session'&&!S.finished){var cp=JSON.parse(JSON.stringify(S));cp.curMs=runMs(S);cp.tStart=null;cp.paused=true;cp.locked=false;D.session=cp;}
+    localStorage.setItem(KEY,JSON.stringify(D));
+  }catch(e){}
+}
+var S=null,view='home',setup=null,modal=null,timer=null;
+D=load();
+var app=document.getElementById('app'),modalEl=document.getElementById('modal'),fx=document.getElementById('fx');
+
+/* ===== ПОМОЋНЕ ===== */
+function ri(a,b){return MT.ri(a,b);}
+function pick(a){return a[ri(0,a.length-1)];}
+function shuffle(a){for(var i=a.length-1;i>0;i--){var j=ri(0,i),t=a[i];a[i]=a[j];a[j]=t;}return a;}
+function fmtClock(ms){var s=Math.round(ms/1000),m=Math.floor(s/60);return m+':'+String(s%60).padStart(2,'0');}
+function fmtSec(ms){return (ms/1000).toFixed(1).replace('.',',')+' с';}
+function pct(c,t){return t?Math.round(c/t*100):0;}
+function answerOf(t){return t.blank==='res'?t.res:t.blank==='a'?t.a:t.b;}
+function keyOf(t){return t.a+t.op+t.b+'|'+t.blank;}
+function eqKey(t){return t.a+t.op+t.b;}
+function mastered(l){var r=D.levels[l].recent;return r.length>=30&&r.reduce(function(a,b){return a+b;},0)/r.length>=.9;}
+function medalEmo(m){return m===3?'🥇':m===2?'🥈':m===1?'🥉':'';}
+function dayStreak(){
+  var d=new Date(),n=0;
+  if(!(D.daily[dstr(d)]&&D.daily[dstr(d)].done))d.setDate(d.getDate()-1);
+  while(D.daily[dstr(d)]&&D.daily[dstr(d)].done){n++;d.setDate(d.getDate()-1);}
+  return n;
+}
+var AC=null;
+function beep(f,d,t){if(!D.sound)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();var o=AC.createOscillator(),g=AC.createGain();o.type=t||'sine';o.frequency.value=f;g.gain.value=.07;o.connect(g);g.connect(AC.destination);o.start();o.stop(AC.currentTime+d);}catch(e){}}
+function confetti(n){
+  n=n||26;var em=['⭐','🎉','✨','🌟','🎈','🏅'];
+  for(var i=0;i<n;i++){var s=document.createElement('span');s.textContent=pick(em);s.style.left=ri(0,96)+'%';s.style.animationDelay=(Math.random()*.6)+'s';s.style.fontSize=ri(22,40)+'px';fx.appendChild(s);setTimeout(function(el){return function(){el.remove();};}(s),2800);}
+}
+var OKMSG=['ОДЛИЧНО РАЧУНАШ!','БРАВО, САМО НАСТАВИ!','СВАКИМ ДАНОМ СИ СВЕ БОЉИ!','ПОСТАО/ПОСТАЛА СИ ПРАВИ МАЛИ МАТЕМАТИЧАР!'];
+
+/* ===== ВРЕМЕ ===== */
+function runMs(s){return s.tStart?s.curMs+(Date.now()-s.tStart):s.curMs;}
+function stopClock(s){s.curMs=runMs(s);s.tStart=null;s.doneMs+=s.curMs;s.curMs=0;}
+function totalMs(s){return s.doneMs+(s.tStart?runMs(s):s.curMs);}
+
+/* ===== ИЗБОР ЗАДАТКА ===== */
+function weighted(list,w){var tot=0,i;for(i=0;i<list.length;i++)tot+=w(list[i]);var r=Math.random()*tot;for(i=0;i<list.length;i++){r-=w(list[i]);if(r<=0)return list[i];}return list[list.length-1];}
+function fromMistake(m){return{a:m.a,b:m.b,op:m.op,res:m.res,blank:m.blank,level:m.level,sub:m.sub,weak:true};}
+function wantFill(s){
+  if(s.kind==='calc')return false;
+  if(s.kind==='fill')return true;
+  if(s.type==='challenge')return s.idx>=s.total-Math.ceil(s.total*.2);
+  if(s.type==='daily')return s.idx%5===4;
+  return s.idx%10>=7;
+}
+function pickTask(s){
+  var lvl=s.type==='daily'?s.plan[s.idx]:s.level,t=null,mk=Object.keys(D.mistakes).map(function(k){return D.mistakes[k];});
+  if(s.type==='mistakes'){
+    if(!mk.length)return null;
+    var pool=mk.filter(function(m){return m.k!==s.lastKey;});
+    t=fromMistake(weighted(pool.length?pool:mk,function(m){return m.score;}));
+  }else{
+    var wp=mk.filter(function(m){return m.level===lvl&&m.k!==s.lastKey&&s.recent.indexOf(eqKey(m))<0&&(lvl!==2||!s.sub||s.sub==='all'||m.sub===s.sub);});
+    if(wp.length&&Math.random()<.3){t=fromMistake(weighted(wp,function(m){return m.score;}));}
+    else{
+      var fill=wantFill(s),best=null,bc=1e9,i;
+      for(i=0;i<6;i++){
+        var b=MT.base(lvl,lvl===2&&s.sub!=='all'?s.sub:null);
+        var c={a:b.a,b:b.b,op:b.op,res:b.res,sub:b.sub,level:lvl,blank:fill?(Math.random()<.5?'a':'b'):'res'};
+        if(s.recent.indexOf(eqKey(c))>=0)continue;
+        var n=s.counts[keyOf(c)]||0;
+        if(n<bc){bc=n;best=c;}
+      }
+      t=best||{a:0,b:0};
+      if(!best){var b2=MT.base(lvl,lvl===2&&s.sub!=='all'?s.sub:null);t={a:b2.a,b:b2.b,op:b2.op,res:b2.res,sub:b2.sub,level:lvl,blank:'res'};}
+    }
+  }
+  t.vert=false;
+  if((t.level===4||t.level===5)&&t.blank==='res'){
+    t.vert=s.view==='v'?true:s.view==='m'?Math.random()<.5:false;
+  }
+  return t;
+}
+
+/* ===== СЕСИЈА ===== */
+function newSession(o){
+  var s={type:o.type,level:o.level||0,sub:o.sub||null,kind:o.kind||'mixed',view:o.view||'m',total:o.total||null,plan:o.plan||null,
+    idx:0,task:null,input:'',attempts:0,locked:false,paused:false,finished:false,correct:0,wrong:0,streak:0,bestStreak:0,stars:0,fixed:0,
+    doneMs:0,curMs:0,tStart:null,recent:[],counts:{},lastKey:null};
+  return s;
+}
+function showTask(){
+  var t=pickTask(S);
+  if(!t){finish();return;}
+  S.task=t;S.input='';S.attempts=0;S.locked=false;S.fb=null;S.curMs=0;S.tStart=Date.now();
+  var k=keyOf(t);S.counts[k]=(S.counts[k]||0)+1;
+  S.recent.push(eqKey(t));if(S.recent.length>8)S.recent.shift();
+  S.lastKey=k;
+}
+function startSession(o){
+  S=newSession(o);D.session=null;showTask();view='session';render();persist();
+}
+function dayRec(){var k=dstr();return D.daily[k]||(D.daily[k]={solved:0,correct:0,wrong:0,ms:0,done:false,target:0});}
+function addMistake(t){
+  var k=keyOf(t),m=D.mistakes[k];
+  if(!m)m=D.mistakes[k]={k:k,a:t.a,b:t.b,op:t.op,res:t.res,blank:t.blank,level:t.level,sub:t.sub||null,score:0,wrongs:0,last:''};
+  m.score=Math.min(6,m.score+2);m.wrongs++;m.last=dstr();
+}
+function record(ok,ms){
+  var t=S.task,L=D.levels[t.level],dr=dayRec();
+  ms=Math.min(ms,60000);
+  L.solved++;L.msTotal+=ms;L.msCount++;dr.solved++;dr.ms+=ms;
+  L.recent.push(ok?1:0);if(L.recent.length>30)L.recent.shift();
+  if(ok){
+    L.correct++;L.stars++;D.stars++;S.correct++;S.stars++;dr.correct++;S.streak++;if(S.streak>S.bestStreak)S.bestStreak=S.streak;
+    var k=keyOf(t),m=D.mistakes[k];
+    if(m){m.score-=1;if(m.score<=0){delete D.mistakes[k];D.mastered++;S.fixed++;}}
+  }else{
+    L.wrong++;S.wrong++;dr.wrong++;S.streak=0;addMistake(t);
+  }
+}
+function setFb(cls,txt){S.fb={cls:cls,txt:txt};var el=document.getElementById('fb');if(el){el.className='fb '+cls;el.textContent=txt;}}
+function cardFx(cls){var c=document.getElementById('card');if(!c)return;c.classList.remove('ok','bad','shake','pop');void c.offsetWidth;c.classList.add(cls);if(cls==='bad')c.classList.add('shake');else c.classList.add('pop');}
+function submit(){
+  if(!S||S.locked||S.paused||view!=='session')return;
+  if(S.input===''){cardFx('bad');setFb('info','УНЕСИ ОДГОВОР!');return;}
+  var val=parseInt(S.input,10),right=answerOf(S.task);
+  if(val===right){
+    var first=S.attempts===0;
+    if(first)record(true,runMs(S));
+    S.locked=true;stopClock(S);
+    var msg='БРАВО! ТАЧАН ОДГОВОР!';
+    if(first&&S.streak>0&&S.streak%5===0){
+      D.streakAwards++;confetti(34);
+      msg=S.streak>=20?'🏆 НИЗ ОД '+S.streak+'! НЕВЕРОВАТНО!':S.streak>=10?'🌟 НИЗ ОД '+S.streak+'! ПРАВИ МАЛИ МАТЕМАТИЧАР!':'🔥 НИЗ ОД '+S.streak+'! ОДЛИЧНО РАЧУНАШ!';
+    }else if(first&&Math.random()<.35)msg='БРАВО! '+pick(OKMSG);
+    else if(!first)msg='ТАЧНО! ТАКО ТРЕБА!';
+    cardFx('ok');setFb('ok',(first?'⭐ ':'')+msg);beep(660,.1);setTimeout(function(){beep(880,.14);},100);
+    refreshHeader();persist();
+    var tk=S;setTimeout(function(){if(S===tk&&!S.paused)advance();},first?1000:1200);
+  }else{
+    S.attempts++;
+    if(S.attempts===1){record(false,runMs(S));refreshHeader();}
+    beep(220,.25,'triangle');
+    if(S.attempts>=3){
+      S.locked=true;stopClock(S);S.input=String(right);drawTask();
+      cardFx('bad');setFb('info','ТАЧАН ОДГОВОР ЈЕ '+right+'. ПОКУШАЋЕМО ПОНОВО КАСНИЈЕ!');persist();
+      var tk2=S;setTimeout(function(){if(S===tk2&&!S.paused)advance();},2600);
+    }else{
+      S.input='';drawTask();cardFx('bad');setFb('bad','ПОКУШАЈ ПОНОВО!');persist();
+    }
+  }
+}
+function advance(){
+  if(!S||S.finished)return;
+  S.idx++;
+  if(S.total&&S.idx>=S.total){finish();return;}
+  showTask();
+  if(!S.task){finish();return;}
+  render();persist();
+}
+function finish(){
+  if(!S)return;
+  var s=S;s.finished=true;if(s.tStart)stopClock(s);
+  var n=s.correct+s.wrong,acc=n?s.correct/n:0,res={type:s.type,level:s.level,total:s.total,correct:s.correct,wrong:s.wrong,n:n,ms:s.doneMs,
+    avg:n?s.doneMs/n:0,bestStreak:s.bestStreak,stars:s.stars,fixed:s.fixed,remaining:Object.keys(D.mistakes).length,medal:0,record:false,setupSnap:{level:s.level}};
+  if(s.type==='challenge'||s.type==='daily'){
+    res.medal=n&&acc>=.95?3:acc>=.8?2:acc>=.6?1:0;
+    if(s.type==='challenge'){
+      var L=D.levels[s.level];if(res.medal>L.medal)L.medal=res.medal;
+      if(s.idx>=s.total&&acc>=.9&&(!L.best[s.total]||s.doneMs<L.best[s.total])){
+        res.record=!!L.best[s.total]||true;L.best[s.total]=s.doneMs;
+      }
+    }else if(s.idx>=s.total){
+      var dr=dayRec();dr.done=true;dr.target=s.total;res.daily=true;
+    }
+  }
+  if(res.medal===3||res.record)setTimeout(function(){confetti(44);},200);else if(res.medal>=1)setTimeout(function(){confetti(20);},200);
+  S.result=res;D.session=null;view='result';render();
+  try{localStorage.setItem(KEY,JSON.stringify(D));}catch(e){}
+}
+function pauseS(){
+  if(!S||S.paused||S.finished)return;
+  S.curMs=runMs(S);S.tStart=null;S.paused=true;
+  render();persist();
+}
+function resumeS(){
+  if(!S||!S.paused)return;
+  S.paused=false;if(!S.locked)S.tStart=Date.now();
+  render();
+  if(S.locked){var tk=S;setTimeout(function(){if(S===tk&&!S.paused)advance();},300);}
+}
+function endS(){
+  if(!S)return;
+  if(S.correct+S.wrong===0){S=null;D.session=null;view='home';modal=null;render();persist();return;}
+  modal=null;finish();
+}
+/* ===== ПРИКАЗ ===== */
+function ask(title,text,yes,yesLbl,noLbl){modal={title:title,text:text,yes:yes,yesLbl:yesLbl,noLbl:noLbl||'ОДУСТАНИ'};renderModal();}
+function renderModal(){
+  if(!modal){modalEl.innerHTML='';return;}
+  modalEl.innerHTML='<div class="ovl"><div class="box"><h2>'+modal.title+'</h2><p>'+modal.text+'</p><div class="row"><button class="btn w" data-act="modalNo">'+modal.noLbl+'</button><button class="btn r" data-act="'+modal.yes+'">'+modal.yesLbl+'</button></div></div></div>';
+}
+function levelCard(l){
+  var L=D.levels[l],v=LV[l],p=Math.min(100,L.correct),m=mastered(l);
+  return '<button class="lcard" data-act="openLevel" data-l="'+l+'" style="--c:'+v.c+'"><div class="lemo">'+v.emoji+'</div><div class="lbody"><div class="lt">НИВО '+l+'</div><div class="ln">'+v.short+'</div><div class="ld">'+v.d+'</div><div class="bar"><i style="width:'+p+'%"></i></div><div class="lm">⭐ '+L.stars+' · тачних '+L.correct+'/100 · успешност '+pct(L.correct,L.solved)+'%</div></div><div class="lbadge">'+(m?'✅':'')+medalEmo(L.medal)+'</div></button>';
+}
+function viewHome(){
+  var mc=0,i;for(i=1;i<=5;i++)if(D.levels[i].medal)mc++;
+  var ds=dayStreak(),dr=D.daily[dstr()],mk=Object.keys(D.mistakes).length,h='';
+  h+='<h1>МАТЕМАТИЧКИ ТРЕНИНГ – РАЧУНАМ БРЗО И ТАЧНО!</h1>';
+  h+='<div class="stats3"><span class="pill">⭐ '+D.stars+'</span><span class="pill">🏅 '+mc+'/5</span><span class="pill">📅 '+ds+(ds===1?' дан':' дана')+' заредом</span></div>';
+  if(D.session){
+    var ss=D.session,nm=ss.type==='daily'?'Дневни тренинг':ss.type==='mistakes'?'Моје грешке':'Ниво '+ss.level;
+    h+='<div class="card" style="border:4px solid #f59e0b"><div class="row"><div style="flex:1;min-width:180px"><b style="font-size:20px">⏸ Паузирано вежбање</b><div class="hint">'+nm+' · урађено '+ss.idx+(ss.total?' од '+ss.total:'')+'</div></div><button class="btn o" data-act="resumeSaved">НАСТАВИ</button><button class="btn w" data-act="dropSaved">✕</button></div></div>';
+  }
+  h+='<button class="lcard" data-act="openDaily" style="--c:#ec4899;background:linear-gradient(90deg,#fdf2f8,#fff)"><div class="lemo">📅</div><div class="lbody"><div class="lt">КАЖДОГ ДАНА</div><div class="ln">ДНЕВНИ ТРЕНИНГ</div><div class="ld">'+D.dailyTarget+' задатака из свих нивоа · '+(dr&&dr.done?'данас завршено ✅':'данас још није урађен')+'</div></div></button>';
+  for(i=1;i<=5;i++)h+=levelCard(i);
+  h+='<div class="big2"><button class="tile" data-act="openMistakes">❌ Моје грешке<b>'+mk+'</b><span class="hint">'+(mk?'тренирај их!':'нема грешака 🎉')+'</span></button><button class="tile" data-act="openStats">📊 Резултати<b>'+D.stars+' ⭐</b><span class="hint">преглед по нивоима</span></button></div>';
+  h+='<div class="row" style="justify-content:center;margin-top:12px"><button class="chip" data-act="toggleSound">'+(D.sound?'🔊 Звук укључен':'🔇 Звук искључен')+'</button></div>';
+  return h;
+}
+function prefs(l){return D.prefs[l]||(D.prefs[l]={mode:'free',count:20,kind:'mixed',view:'m',sub:l===2?'A':null});}
+function chip(act,k,v,cur,label,small){return '<button class="chip'+(cur===v?' on':'')+'" data-act="'+act+'" data-k="'+k+'" data-v="'+v+'">'+label+(small?'<small>'+small+'</small>':'')+'</button>';}
+function statsGrid(l){
+  var L=D.levels[l],b=Object.keys(L.best).sort(function(a,c){return a-c;}).map(function(n){return n+' зад.: '+fmtClock(L.best[n]);}).join(' · ');
+  var best=0;
+  return '<div class="grid"><div class="stat"><b>'+L.solved+'</b><span>решених задатака</span></div><div class="stat"><b style="color:var(--ok)">'+L.correct+'</b><span>тачних</span></div><div class="stat"><b style="color:var(--bad)">'+L.wrong+'</b><span>нетачних</span></div><div class="stat"><b>'+pct(L.correct,L.solved)+'%</b><span>успешност</span></div><div class="stat"><b>'+(L.msCount?fmtSec(L.msTotal/L.msCount):'–')+'</b><span>просечно време</span></div><div class="stat"><b>⭐ '+L.stars+'</b><span>звездица</span></div></div><div class="hint" style="margin-top:8px">🏁 Најбоље време у изазову (бар 90% тачно): '+(b||'још нема')+'</div>';
+}
+function viewLevel(){
+  var l=setup.level,v=LV[l],p=prefs(l),L=D.levels[l],h='';
+  h+='<div class="top"><button class="back" data-act="goHome">← НАЗАД</button><span class="pill">'+medalEmo(L.medal)+(mastered(l)?' ✅ САВЛАДАН':'')+'</span></div>';
+  h+='<div class="card" style="border-left:10px solid '+v.c+'"><div class="row"><div class="lemo">'+v.emoji+'</div><div><div class="lt" style="color:'+v.c+'">НИВО '+l+'</div><h2 style="margin:0">'+v.name+'</h2></div></div><div class="bar" style="--c:'+v.c+';margin-top:10px"><i style="width:'+Math.min(100,L.correct)+'%"></i></div><div class="hint">Напредак: '+Math.min(100,L.correct)+' од 100 тачних одговора</div></div>';
+  h+='<div class="card"><div class="lab">Режим</div><div class="chips">'+chip('setOpt','mode','free',p.mode,'♾️ Слободно вежбање','без ограничења')+chip('setOpt','mode','challenge',p.mode,'⏱ Брзи изазов','мери се време')+'</div>';
+  if(p.mode==='challenge')h+='<div class="lab">Број задатака</div><div class="chips">'+[20,30,50].map(function(n){return chip('setOpt','count',n,p.count,n);}).join('')+'</div>';
+  if(l===2)h+='<div class="lab">Целина</div><div class="chips">'+chip('setOpt','sub','A',p.sub,'2А','без прелаза')+chip('setOpt','sub','B',p.sub,'2Б','са прелазом')+chip('setOpt','sub','all',p.sub,'2А + 2Б','све заједно')+'</div>';
+  h+='<div class="lab">Врста задатака</div><div class="chips">'+chip('setOpt','kind','mixed',p.kind,'Мешано','допуњавање на крају')+chip('setOpt','kind','calc',p.kind,'Само рачунање')+chip('setOpt','kind','fill',p.kind,'Само допуњавање','3 + __ = 7')+'</div>';
+  if(l>=4)h+='<div class="lab">Приказ задатка</div><div class="chips">'+chip('setOpt','view','h',p.view,'Водоравно','27 + 15')+chip('setOpt','view','v',p.view,'Вертикално','писмено')+chip('setOpt','view','m',p.view,'Мешано')+'</div>';
+  h+='<button class="btn g full" style="margin-top:16px;font-size:24px" data-act="startLevel">▶ ПОЧНИ</button></div>';
+  h+='<div class="card"><h2>📊 Мој напредак</h2>'+statsGrid(l)+'</div>';
+  return h;
+}
+function viewStats(){
+  var h='<div class="top"><button class="back" data-act="goHome">← НАЗАД</button><span class="pill">⭐ '+D.stars+'</span></div><h2 style="text-align:center">📊 ПРЕГЛЕД РЕЗУЛТАТА</h2>';
+  for(var i=1;i<=5;i++)h+='<div class="card" style="border-left:10px solid '+LV[i].c+'"><b style="font-size:20px">'+LV[i].emoji+' НИВО '+i+' – '+LV[i].short+' '+(mastered(i)?'✅':'')+medalEmo(D.levels[i].medal)+'</b><div class="bar" style="--c:'+LV[i].c+';margin:8px 0"><i style="width:'+Math.min(100,D.levels[i].correct)+'%"></i></div>'+statsGrid(i)+'</div>';
+  h+='<div class="card"><div class="grid"><div class="stat"><b>'+D.streakAwards+'</b><span>награда за низ</span></div><div class="stat"><b>'+D.mastered+'</b><span>савладаних грешака</span></div><div class="stat"><b>'+Object.keys(D.mistakes).length+'</b><span>активних грешака</span></div></div></div>';
+  h+='<div class="row" style="justify-content:center"><button class="btn r" data-act="resetAsk">🗑 РЕСЕТУЈ РЕЗУЛТАТЕ</button></div>';
+  return h;
+}
+function viewMistakes(){
+  var mk=Object.keys(D.mistakes).map(function(k){return D.mistakes[k];}).sort(function(a,b){return b.score-a.score||b.wrongs-a.wrongs;});
+  var h='<div class="top"><button class="back" data-act="goHome">← НАЗАД</button><span class="pill">❌ '+mk.length+'</span></div><h2 style="text-align:center">❌ МОЈЕ ГРЕШКЕ</h2><p class="sub">Овде се чувају задаци које си погрешио/ла. Када сваки тачно решиш два пута, нестаје са листе!</p>';
+  if(!mk.length)h+='<div class="card" style="text-align:center"><div class="res-emo">🎉</div><h2>НЕМА ГРЕШАКА!</h2><p class="hint">Настави да вежбаш – нове грешке ће се овде појавити.</p></div>';
+  else{
+    h+='<button class="btn g full" style="font-size:24px" data-act="startMistakes">▶ ТРЕНИРАЈ МОЈЕ ГРЕШКЕ</button>';
+    for(var l=1;l<=5;l++){
+      var li=mk.filter(function(m){return m.level===l;});if(!li.length)continue;
+      h+='<div class="card" style="border-left:10px solid '+LV[l].c+'"><b>'+LV[l].emoji+' НИВО '+l+' ('+li.length+')</b><div>'+li.map(function(m){return '<span class="mist">'+eqText(m)+'<small>✗'+m.wrongs+'</small></span>';}).join('')+'</div></div>';
+    }
+    h+='<div class="row" style="justify-content:center"><button class="btn w" data-act="clearMistakesAsk">Обриши листу</button></div>';
+  }
+  return h;
+}
+function eqText(t){
+  var a=t.blank==='a'?'__':t.a,b=t.blank==='b'?'__':t.b,r=t.blank==='res'?'?':t.res;
+  return a+' '+(t.op==='-'?'−':'+')+' '+b+' = '+r;
+}
+function viewDaily(){
+  var h='<div class="top"><button class="back" data-act="goHome">← НАЗАД</button><span class="pill">📅 '+dayStreak()+' заредом</span></div><h2 style="text-align:center">📅 ДНЕВНИ ТРЕНИНГ</h2><p class="sub">Мешани задаци из свих пет нивоа, укључујући твоје слабе комбинације.</p>';
+  var dr=D.daily[dstr()];
+  h+='<div class="card" style="text-align:center"><div class="lab" style="margin-top:0">Колико задатака данас?</div><div class="chips" style="justify-content:center">'+[20,25,30].map(function(n){return chip('setDailyTarget','k',n,D.dailyTarget,n);}).join('')+'</div>';
+  h+='<div class="hint" style="margin:10px 0">'+(dr&&dr.solved?'Данас: '+dr.correct+' тачно од '+dr.solved+(dr.done?' · ✅ тренинг завршен':''):'Данас још ниси вежбао/ла.')+'</div><button class="btn g full" style="font-size:24px" data-act="startDaily">▶ ПОЧНИ ДНЕВНИ ТРЕНИНГ</button></div>';
+  var days=[],d=new Date();d.setDate(d.getDate()-13);
+  for(var i=0;i<14;i++){var k=dstr(d),r=D.daily[k];days.push({lab:String(d.getDate()).padStart(2,'0')+'.'+String(d.getMonth()+1).padStart(2,'0'),r:r});d.setDate(d.getDate()+1);}
+  var mx=30;days.forEach(function(x){if(x.r&&x.r.solved>mx)mx=x.r.solved;});
+  h+='<div class="card"><h2>📈 Напредак из дана у дан</h2><div class="chart">'+days.map(function(x){
+    var c=x.r?x.r.correct:0,w=x.r?x.r.wrong:0;
+    return '<div class="col"><div class="stack"><i class="c" style="height:'+(c/mx*120)+'px"></i><i class="w" style="height:'+(w/mx*120)+'px"></i></div><span>'+(x.r&&x.r.solved?pct(c,c+w)+'%':'–')+'</span><b>'+x.lab+'</b></div>';
+  }).join('')+'</div><div class="hint">🟩 тачно &nbsp; 🟥 нетачно &nbsp; (проценат испод стуба)</div>';
+  var td=D.daily[dstr()],yd=new Date();yd.setDate(yd.getDate()-1);var y=D.daily[dstr(yd)];
+  if(td&&td.solved&&y&&y.solved){var df=pct(td.correct,td.solved)-pct(y.correct,y.solved);h+='<div class="fb info" style="margin-top:8px">'+(df>0?'📈 Данас си за '+df+'% успешнији/а него јуче!':df<0?'Јуче је било за '+(-df)+'% боље – данас можеш још!':'Исто као јуче – одлично држиш ниво!')+'</div>';}
+  h+='</div>';
+  return h;
+}
+/* --- сесија --- */
+function sessTitle(){return S.type==='daily'?'ДНЕВНИ ТРЕНИНГ':S.type==='mistakes'?'МОЈЕ ГРЕШКЕ':(S.type==='challenge'?'БРЗИ ИЗАЗОВ':'СЛОБОДНО ВЕЖБАЊЕ')+' · НИВО '+S.level;}
+function sessColor(){return S.type==='daily'?'#ec4899':S.type==='mistakes'?'#f59e0b':LV[S.level].c;}
+function headerHTML(){
+  var s=S,mid='';
+  if(s.type==='mistakes')mid='Преостало: '+Object.keys(D.mistakes).length;
+  else if(s.total)mid=(Math.min(s.idx+1,s.total))+' / '+s.total;
+  else mid='✓ '+s.correct+' · ✗ '+s.wrong;
+  var tm=(s.type==='challenge'||s.type==='daily')?' · ⏱ <span id="tm">'+fmtClock(totalMs(s))+'</span>':'';
+  var pr=s.total?'<div class="prog" style="--c:'+sessColor()+'"><i style="width:'+(s.idx/s.total*100)+'%"></i></div>':'';
+  return '<div class="sbar"><button class="back" data-act="pause">⏸</button><div class="grow"><div style="color:'+sessColor()+'">'+sessTitle()+'</div><div>'+mid+tm+'</div></div><span class="pill">⭐'+s.stars+' 🔥'+s.streak+'</span><button class="back" data-act="endAsk">✕</button></div>'+pr;
+}
+function refreshHeader(){var h=document.getElementById('hdr');if(h)h.innerHTML=headerHTML();}
+function vertHTML(t,inp){
+  var sg=t.op==='-'?'−':'+',ta=Math.floor(t.a/10),ua=t.a%10,tb=Math.floor(t.b/10),ub=t.b%10;
+  var needH=t.res>=100,s=inp.padStart(3,' ');
+  function cell(i,show){var ch=s[i]===' '?'':s[i];return '<div class="cell'+(ch!==''?' f':'')+(show?'':' hid')+'">'+ch+'</div>';}
+  return '<div class="vert"><div></div><div></div><div>'+ta+'</div><div>'+ua+'</div><div>'+sg+'</div><div></div><div>'+tb+'</div><div>'+ub+'</div><div class="ln2"></div><div></div>'+cell(0,needH)+cell(1,true)+cell(2,true)+'</div><div class="hint">Рачунај здесна налево: прво јединице, па десетице.</div>';
+}
+function eqHTML(t){
+  var a=t.blank==='a'?'<span class="blank">?</span>':t.a,b=t.blank==='b'?'<span class="blank">?</span>':t.b,r=t.blank==='res'?'?':t.res;
+  if(t.blank==='res')r='<span class="blank">?</span>';
+  return '<div class="eq">'+a+' '+(t.op==='-'?'−':'+')+' '+b+' = '+r+'</div>';
+}
+function taskHTML(){
+  var t=S.task;
+  if(t.vert)return vertHTML(t,S.input);
+  return eqHTML(t)+'<div class="ans'+(S.input?' has':'')+'">'+(S.input||'')+(S.locked?'':'<span class="caret"></span>')+'</div>';
+}
+function drawTask(){var e=document.getElementById('taskArea');if(e)e.innerHTML=taskHTML();}
+function viewSession(){
+  var h='<div id="hdr">'+headerHTML()+'</div>';
+  h+='<div class="task" id="card"><div id="taskArea">'+taskHTML()+'</div></div>';
+  h+='<div id="fb" class="fb '+(S.fb?S.fb.cls:'info')+'">'+(S.fb?S.fb.txt:(S.task.blank==='res'?'Колико је резултат?':'Који број недостаје?'))+'</div>';
+  h+='<div class="pad">'+[1,2,3,4,5,6,7,8,9].map(function(n){return '<button data-act="key" data-d="'+n+'">'+n+'</button>';}).join('')+'<button class="bs" data-act="back">⌫</button><button data-act="key" data-d="0">0</button><span></span></div>';
+  h+='<div style="max-width:420px;margin:8px auto"><button class="btn g full" style="font-size:26px" data-act="check">ПРОВЕРИ ✓</button></div>';
+  if(S.paused)h+='<div class="ovl"><div class="box"><div class="res-emo">⏸</div><h2>ПАУЗА</h2><p>Време је заустављено.</p><div class="row"><button class="btn g" data-act="resume">▶ НАСТАВИ</button><button class="btn w" data-act="endAsk">ЗАВРШИ</button></div></div></div>';
+  return h;
+}
+function viewResult(){
+  var r=S.result,h='',emo=r.medal?medalEmo(r.medal):(pct(r.correct,r.n)>=50?'👏':'💪'),acc=pct(r.correct,r.n);
+  var title=r.type==='mistakes'?'ТРЕНИНГ ГРЕШАКА':r.type==='daily'?(r.daily?'ДНЕВНИ ТРЕНИНГ ЗАВРШЕН!':'ДНЕВНИ ТРЕНИНГ'):r.type==='challenge'?'БРЗИ ИЗАЗОВ':'ВЕЖБАЊЕ ЗАВРШЕНО';
+  var msg=acc>=90?'ПОСТАО/ПОСТАЛА СИ ПРАВИ МАЛИ МАТЕМАТИЧАР!':acc>=70?'ОДЛИЧНО РАЧУНАШ!':acc>=50?'БРАВО, САМО НАСТАВИ!':'СВАКИМ ДАНОМ СИ СВЕ БОЉИ!';
+  h+='<div class="card" style="text-align:center;margin-top:20px"><div class="res-emo pop">'+emo+'</div><h2>'+title+'</h2><div class="fb ok" style="margin:8px 0">'+msg+'</div>';
+  if(r.record)h+='<div class="fb info" style="margin:6px 0">🏁 НОВО НАЈБОЉЕ ВРЕМЕ!</div>';
+  h+='<div class="grid"><div class="stat"><b style="color:var(--ok)">'+r.correct+'</b><span>тачних</span></div><div class="stat"><b style="color:var(--bad)">'+r.wrong+'</b><span>нетачних</span></div><div class="stat"><b>'+acc+'%</b><span>успешност</span></div><div class="stat"><b>'+fmtClock(r.ms)+'</b><span>укупно време</span></div><div class="stat"><b>'+(r.n?fmtSec(r.avg):'–')+'</b><span>просек по задатку</span></div><div class="stat"><b>⭐ '+r.stars+'</b><span>звездица</span></div><div class="stat"><b>🔥 '+r.bestStreak+'</b><span>најдужи низ</span></div>'+(r.type==='mistakes'?'<div class="stat"><b>'+r.fixed+'</b><span>савладаних грешака</span></div><div class="stat"><b>'+r.remaining+'</b><span>још остало</span></div>':'')+'</div>';
+  if(r.type==='challenge'&&r.total&&r.n<r.total)h+='<div class="hint">Изазов је прекинут пре краја – време се не рачуна као рекорд.</div>';
+  h+='<div class="row" style="justify-content:center;margin-top:14px"><button class="btn g" data-act="again">↻ ЈОШ ЈЕДНОМ</button><button class="btn w" data-act="goHome">🏠 ПОЧЕТНА</button></div></div>';
+  return h;
+}
+function render(){
+  clearInterval(timer);
+  var h='';
+  if(view==='home')h=viewHome();else if(view==='level')h=viewLevel();else if(view==='stats')h=viewStats();
+  else if(view==='mistakes')h=viewMistakes();else if(view==='daily')h=viewDaily();
+  else if(view==='session')h=viewSession();else if(view==='result')h=viewResult();
+  app.innerHTML=h;renderModal();
+  if(view!=='home'||true)window.scrollTo(0,0);
+  if(view==='session'){timer=setInterval(function(){var e=document.getElementById('tm');if(e&&S&&!S.paused)e.textContent=fmtClock(totalMs(S));},500);}
+}
+/* ===== ДОГАЂАЈИ ===== */
+function pressKey(d){
+  if(!S||S.locked||S.paused||view!=='session')return;
+  S.input=(S.input==='0'?d:S.input+d).slice(0,3);drawTask();
+}
+function backspace(){if(!S||S.locked||S.paused||view!=='session')return;S.input=S.input.slice(0,-1);drawTask();}
+app.addEventListener('click',function(e){
+  var el=e.target.closest('[data-act]');if(!el)return;act(el.dataset.act,el.dataset);
+});
+modalEl.addEventListener('click',function(e){
+  var el=e.target.closest('[data-act]');if(!el)return;act(el.dataset.act,el.dataset);
+});
+function act(a,ds){
+  switch(a){
+    case 'key':pressKey(ds.d);break;
+    case 'back':backspace();break;
+    case 'check':submit();break;
+    case 'goHome':S=null;view='home';modal=null;render();persist();break;
+    case 'openLevel':setup={level:+ds.l};view='level';render();break;
+    case 'setOpt':{var p=prefs(setup.level);p[ds.k]=(ds.k==='count')?+ds.v:ds.v;persist();render();break;}
+    case 'startLevel':{var l=setup.level,pp=prefs(l);startSession({type:pp.mode==='challenge'?'challenge':'free',level:l,sub:l===2?pp.sub:null,kind:pp.kind,view:l>=4?pp.view:'h',total:pp.mode==='challenge'?pp.count:null});break;}
+    case 'openDaily':view='daily';render();break;
+    case 'setDailyTarget':D.dailyTarget=+ds.v;persist();render();break;
+    case 'startDaily':{var n=D.dailyTarget,plan=[];for(var i=0;i<n;i++)plan.push(1+i%5);shuffle(plan);startSession({type:'daily',plan:plan,total:n,sub:'all',kind:'mixed',view:'m'});break;}
+    case 'openMistakes':view='mistakes';render();break;
+    case 'startMistakes':if(Object.keys(D.mistakes).length)startSession({type:'mistakes',view:'m',sub:'all'});break;
+    case 'clearMistakesAsk':ask('ОБРИСАТИ ЛИСТУ?','Све сачуване грешке биће обрисане.','clearMistakes','ОБРИШИ');break;
+    case 'clearMistakes':D.mistakes={};modal=null;persist();render();break;
+    case 'openStats':view='stats';render();break;
+    case 'resetAsk':ask('РЕСЕТОВАЊЕ','Сви резултати, звездице, медаље и грешке биће обрисани. Ово се не може поништити.','resetYes','РЕСЕТУЈ');break;
+    case 'resetYes':{var snd=D.sound;D=fresh();D.sound=snd;S=null;modal=null;view='home';persist();render();break;}
+    case 'modalNo':modal=null;renderModal();break;
+    case 'pause':pauseS();break;
+    case 'resume':resumeS();break;
+    case 'endAsk':if(S&&!S.paused)pauseS();ask('ЗАВРШИТИ ВЕЖБАЊЕ?','Резултати до сада ће бити сачувани.','endYes','ЗАВРШИ','НАСТАВИ');break;
+    case 'endYes':endS();break;
+    case 'resumeSaved':if(D.session){S=D.session;S.paused=true;S.finished=false;view='session';render();}break;
+    case 'dropSaved':D.session=null;persist();render();break;
+    case 'again':{
+      var r=S&&S.result;if(!r){view='home';render();break;}
+      if(r.type==='daily'){act('startDaily',{});}
+      else if(r.type==='mistakes'){if(Object.keys(D.mistakes).length)act('startMistakes',{});else{S=null;view='mistakes';render();}}
+      else{setup={level:r.level};act('startLevel',{});}
+      break;}
+    case 'toggleSound':D.sound=!D.sound;persist();render();break;
+  }
+  if(a==='modalNo'||a==='endYes'||a==='clearMistakes')modal=null,renderModal();
+}
+document.addEventListener('keydown',function(e){
+  if(view!=='session'||modal||!S)return;
+  if(e.key>='0'&&e.key<='9'){pressKey(e.key);e.preventDefault();}
+  else if(e.key==='Backspace'){backspace();e.preventDefault();}
+  else if(e.key==='Enter'){submit();e.preventDefault();}
+  else if(e.key==='Escape'){pauseS();}
+});
+document.addEventListener('visibilitychange',function(){if(document.hidden&&view==='session'&&S&&!S.paused&&!S.finished)pauseS();});
+window.addEventListener('pagehide',function(){if(view==='session'&&S&&!S.finished){try{var cp=JSON.parse(JSON.stringify(S));cp.curMs=runMs(S);cp.tStart=null;cp.paused=true;D.session=cp;localStorage.setItem(KEY,JSON.stringify(D));}catch(e){}}});
+render();
+})();
+</script>
+</body>
+</html>
