@@ -4,6 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Математички тренинг – рачунам брзо и тачно</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#4f46e5">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Математика">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;800;900&display=swap&subset=cyrillic">
 <style>
 :root{--ink:#1f2a44;--mut:#5b6b8c;--card:#fff;--bg1:#dff3ff;--bg2:#fff4dc;--ok:#16a34a;--bad:#e11d48;--pri:#4f46e5;--r:22px;--sh:0 6px 18px rgba(31,42,68,.12)}
@@ -110,6 +118,9 @@ var MT=(function(){
   function valid(level,sub,a,b,op){
     if(!Number.isInteger(a)||!Number.isInteger(b))return false;
     if(a<0||b<0||a>100||b>100)return false;
+    if(level===6)return op==='\u00d7'&&a>=1&&a<=10&&b>=1&&b<=10&&a*b<=100;
+    if(level===7)return op==='\u00f7'&&b>=1&&b<=10&&a>=b&&a%b===0&&a/b>=1&&a/b<=10;
+    if(op!=='+'&&op!=='-')return false;
     var res=op==='+'?a+b:a-b;
     if(res<0||res>100)return false;
     var ua=a%10,ub=b%10;
@@ -137,7 +148,21 @@ var MT=(function(){
     }
     return false;
   }
-  function base(level,sub){
+  function base(level,sub,tbl){
+    if(level===6||level===7){
+      for(var m=0;m<500;m++){
+        var x,y,q;
+        if(level===6){
+          if(tbl){x=tbl;y=ri(1,10);if(Math.random()<.5){var z=x;x=y;y=z;}}
+          else{x=ri(2,10);y=ri(2,10);}
+          if(valid(6,null,x,y,'\u00d7'))return{a:x,b:y,op:'\u00d7',res:x*y,sub:null};
+        }else{
+          y=tbl||ri(2,10);q=tbl?ri(1,10):ri(2,10);x=y*q;
+          if(valid(7,null,x,y,'\u00f7'))return{a:x,b:y,op:'\u00f7',res:q,sub:null};
+        }
+      }
+      throw new Error('generator failed');
+    }
     var s=sub;
     if(level===2&&s!=='A'&&s!=='B')s=Math.random()<.5?'A':'B';
     if(level!==2)s=null;
@@ -181,15 +206,19 @@ var LV=[
  {id:2,short:'ДО 20',name:'РАЧУНАМ ДО 20',emoji:'🐥',c:'#06b6d4',d:'2А без прелаза · 2Б са прелазом'},
  {id:3,short:'ДЕСЕТИЦЕ',name:'САБИРАЊЕ И ОДУЗИМАЊЕ ДЕСЕТИЦА',emoji:'🔟',c:'#f59e0b',d:'Пуне десетице до 100'},
  {id:4,short:'БЕЗ ПРЕЛАЗА',name:'ДВОЦИФРЕНИ БРОЈЕВИ БЕЗ ПРЕЛАЗА',emoji:'🚀',c:'#8b5cf6',d:'Двоцифрени бројеви, без прелаза преко десетице'},
- {id:5,short:'СА ПРЕЛАЗОМ',name:'ДВОЦИФРЕНИ БРОЈЕВИ СА ПРЕЛАЗОМ',emoji:'👑',c:'#ef4444',d:'Прелаз преко десетице и позајмљивање'}
+ {id:5,short:'СА ПРЕЛАЗОМ',name:'ДВОЦИФРЕНИ БРОЈЕВИ СА ПРЕЛАЗОМ',emoji:'👑',c:'#ef4444',d:'Прелаз преко десетице и позајмљивање'},
+ {id:6,short:'МНОЖЕЊЕ',name:'МНОЖЕЊЕ – ТАБЛИЦА МНОЖЕЊА',emoji:'✖️',c:'#2563eb',d:'Таблица множења од 1 до 10'},
+ {id:7,short:'ДЕЉЕЊЕ',name:'ДЕЉЕЊЕ – ТАБЛИЦА ДЕЉЕЊА',emoji:'➗',c:'#0d9488',d:'Дељење као супротно од множења'}
 ];
+var NL=7;
+function opSym(o){return o==='-'?'\u2212':o;}
 var KEY='matTrening_v1';
 function dstr(d){d=d||new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
 function freshLevel(){return{solved:0,correct:0,wrong:0,msTotal:0,msCount:0,stars:0,recent:[],best:{},medal:0};}
-function fresh(){var l={};for(var i=1;i<=5;i++)l[i]=freshLevel();return{v:1,sound:true,stars:0,streakAwards:0,mastered:0,levels:l,mistakes:{},daily:{},dailyTarget:25,prefs:{},session:null};}
+function fresh(){var l={};for(var i=1;i<=NL;i++)l[i]=freshLevel();return{v:1,sound:true,dailyLevels:5,stars:0,streakAwards:0,mastered:0,levels:l,mistakes:{},daily:{},dailyTarget:25,prefs:{},session:null};}
 var D;
 function load(){
-  try{var s=localStorage.getItem(KEY);if(s){var o=JSON.parse(s),f=fresh();for(var k in f)if(!(k in o))o[k]=f[k];for(var i=1;i<=5;i++)if(!o.levels[i])o.levels[i]=freshLevel();return o;}}catch(e){}
+  try{var s=localStorage.getItem(KEY);if(s){var o=JSON.parse(s),f=fresh();for(var k in f)if(!(k in o))o[k]=f[k];for(var i=1;i<=NL;i++)if(!o.levels[i])o.levels[i]=freshLevel();return o;}}catch(e){}
   return fresh();
 }
 function persist(){
@@ -199,7 +228,12 @@ function persist(){
     localStorage.setItem(KEY,JSON.stringify(D));
   }catch(e){}
 }
-var S=null,view='home',setup=null,modal=null,timer=null;
+var S=null,view='home',setup=null,modal=null,timer=null,deferredPrompt=null;
+function isStandalone(){return (window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches)||window.navigator.standalone===true;}
+var isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();deferredPrompt=e;if(view==='home'){var y=window.scrollY;render();window.scrollTo(0,y);}});
+window.addEventListener('appinstalled',function(){deferredPrompt=null;if(view==='home')render();});
+if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){});});}
 D=load();
 var app=document.getElementById('app'),modalEl=document.getElementById('modal'),fx=document.getElementById('fx');
 
@@ -251,19 +285,19 @@ function pickTask(s){
     var pool=mk.filter(function(m){return m.k!==s.lastKey;});
     t=fromMistake(weighted(pool.length?pool:mk,function(m){return m.score;}));
   }else{
-    var wp=mk.filter(function(m){return m.level===lvl&&m.k!==s.lastKey&&s.recent.indexOf(eqKey(m))<0&&(lvl!==2||!s.sub||s.sub==='all'||m.sub===s.sub);});
+    var wp=mk.filter(function(m){return m.level===lvl&&m.k!==s.lastKey&&s.recent.indexOf(eqKey(m))<0&&(lvl!==2||!s.sub||s.sub==='all'||m.sub===s.sub)&&(lvl<6||!s.table||(lvl===6?(m.a===s.table||m.b===s.table):m.b===s.table));});
     if(wp.length&&Math.random()<.3){t=fromMistake(weighted(wp,function(m){return m.score;}));}
     else{
       var fill=wantFill(s),best=null,bc=1e9,i;
       for(i=0;i<6;i++){
-        var b=MT.base(lvl,lvl===2&&s.sub!=='all'?s.sub:null);
+        var b=MT.base(lvl,lvl===2&&s.sub!=='all'?s.sub:null,lvl>=6?s.table:null);
         var c={a:b.a,b:b.b,op:b.op,res:b.res,sub:b.sub,level:lvl,blank:fill?(Math.random()<.5?'a':'b'):'res'};
         if(s.recent.indexOf(eqKey(c))>=0)continue;
         var n=s.counts[keyOf(c)]||0;
         if(n<bc){bc=n;best=c;}
       }
       t=best||{a:0,b:0};
-      if(!best){var b2=MT.base(lvl,lvl===2&&s.sub!=='all'?s.sub:null);t={a:b2.a,b:b2.b,op:b2.op,res:b2.res,sub:b2.sub,level:lvl,blank:'res'};}
+      if(!best){var b2=MT.base(lvl,lvl===2&&s.sub!=='all'?s.sub:null,lvl>=6?s.table:null);t={a:b2.a,b:b2.b,op:b2.op,res:b2.res,sub:b2.sub,level:lvl,blank:'res'};}
     }
   }
   t.vert=false;
@@ -275,7 +309,7 @@ function pickTask(s){
 
 /* ===== СЕСИЈА ===== */
 function newSession(o){
-  var s={type:o.type,level:o.level||0,sub:o.sub||null,kind:o.kind||'mixed',view:o.view||'m',total:o.total||null,plan:o.plan||null,
+  var s={type:o.type,level:o.level||0,table:o.table||null,sub:o.sub||null,kind:o.kind||'mixed',view:o.view||'m',total:o.total||null,plan:o.plan||null,
     idx:0,task:null,input:'',attempts:0,locked:false,paused:false,finished:false,correct:0,wrong:0,streak:0,bestStreak:0,stars:0,fixed:0,
     doneMs:0,curMs:0,tStart:null,recent:[],counts:{},lastKey:null};
   return s;
@@ -397,21 +431,25 @@ function levelCard(l){
   return '<button class="lcard" data-act="openLevel" data-l="'+l+'" style="--c:'+v.c+'"><div class="lemo">'+v.emoji+'</div><div class="lbody"><div class="lt">НИВО '+l+'</div><div class="ln">'+v.short+'</div><div class="ld">'+v.d+'</div><div class="bar"><i style="width:'+p+'%"></i></div><div class="lm">⭐ '+L.stars+' · тачних '+L.correct+'/100 · успешност '+pct(L.correct,L.solved)+'%</div></div><div class="lbadge">'+(m?'✅':'')+medalEmo(L.medal)+'</div></button>';
 }
 function viewHome(){
-  var mc=0,i;for(i=1;i<=5;i++)if(D.levels[i].medal)mc++;
+  var mc=0,i;for(i=1;i<=NL;i++)if(D.levels[i].medal)mc++;
   var ds=dayStreak(),dr=D.daily[dstr()],mk=Object.keys(D.mistakes).length,h='';
   h+='<h1>МАТЕМАТИЧКИ ТРЕНИНГ – РАЧУНАМ БРЗО И ТАЧНО!</h1>';
-  h+='<div class="stats3"><span class="pill">⭐ '+D.stars+'</span><span class="pill">🏅 '+mc+'/5</span><span class="pill">📅 '+ds+(ds===1?' дан':' дана')+' заредом</span></div>';
+  h+='<div class="stats3"><span class="pill">⭐ '+D.stars+'</span><span class="pill">🏅 '+mc+'/'+NL+'</span><span class="pill">📅 '+ds+(ds===1?' дан':' дана')+' заредом</span></div>';
   if(D.session){
     var ss=D.session,nm=ss.type==='daily'?'Дневни тренинг':ss.type==='mistakes'?'Моје грешке':'Ниво '+ss.level;
     h+='<div class="card" style="border:4px solid #f59e0b"><div class="row"><div style="flex:1;min-width:180px"><b style="font-size:20px">⏸ Паузирано вежбање</b><div class="hint">'+nm+' · урађено '+ss.idx+(ss.total?' од '+ss.total:'')+'</div></div><button class="btn o" data-act="resumeSaved">НАСТАВИ</button><button class="btn w" data-act="dropSaved">✕</button></div></div>';
   }
-  h+='<button class="lcard" data-act="openDaily" style="--c:#ec4899;background:linear-gradient(90deg,#fdf2f8,#fff)"><div class="lemo">📅</div><div class="lbody"><div class="lt">КАЖДОГ ДАНА</div><div class="ln">ДНЕВНИ ТРЕНИНГ</div><div class="ld">'+D.dailyTarget+' задатака из свих нивоа · '+(dr&&dr.done?'данас завршено ✅':'данас још није урађен')+'</div></div></button>';
-  for(i=1;i<=5;i++)h+=levelCard(i);
+  h+='<button class="lcard" data-act="openDaily" style="--c:#ec4899;background:linear-gradient(90deg,#fdf2f8,#fff)"><div class="lemo">📅</div><div class="lbody"><div class="lt">СВАКОГ ДАНА</div><div class="ln">ДНЕВНИ ТРЕНИНГ</div><div class="ld">'+D.dailyTarget+' задатака из нивоа 1–'+(D.dailyLevels===7?7:5)+' · '+(dr&&dr.done?'данас завршено ✅':'данас још није урађен')+'</div></div></button>';
+  for(i=1;i<=NL;i++)h+=levelCard(i);
   h+='<div class="big2"><button class="tile" data-act="openMistakes">❌ Моје грешке<b>'+mk+'</b><span class="hint">'+(mk?'тренирај их!':'нема грешака 🎉')+'</span></button><button class="tile" data-act="openStats">📊 Резултати<b>'+D.stars+' ⭐</b><span class="hint">преглед по нивоима</span></button></div>';
+  if(!isStandalone()){
+    if(deferredPrompt)h+='<div class="row" style="justify-content:center;margin-top:12px"><button class="btn o" data-act="install">📲 ИНСТАЛИРАЈ АПЛИКАЦИЈУ</button></div>';
+    else if(isIOS)h+='<div class="hint" style="text-align:center;margin-top:12px">📲 Инсталација на iPhone/iPad: у Safari-ју додирни „Подели" (⬆️), па „Додај на почетни екран".</div>';
+  }
   h+='<div class="row" style="justify-content:center;margin-top:12px"><button class="chip" data-act="toggleSound">'+(D.sound?'🔊 Звук укључен':'🔇 Звук искључен')+'</button></div>';
   return h;
 }
-function prefs(l){return D.prefs[l]||(D.prefs[l]={mode:'free',count:20,kind:'mixed',view:'m',sub:l===2?'A':null});}
+function prefs(l){return D.prefs[l]||(D.prefs[l]={mode:'free',count:20,kind:'mixed',view:'m',sub:l===2?'A':null,table:'all'});}
 function chip(act,k,v,cur,label,small){return '<button class="chip'+(cur===v?' on':'')+'" data-act="'+act+'" data-k="'+k+'" data-v="'+v+'">'+label+(small?'<small>'+small+'</small>':'')+'</button>';}
 function statsGrid(l){
   var L=D.levels[l],b=Object.keys(L.best).sort(function(a,c){return a-c;}).map(function(n){return n+' зад.: '+fmtClock(L.best[n]);}).join(' · ');
@@ -426,14 +464,15 @@ function viewLevel(){
   if(p.mode==='challenge')h+='<div class="lab">Број задатака</div><div class="chips">'+[20,30,50].map(function(n){return chip('setOpt','count',n,p.count,n);}).join('')+'</div>';
   if(l===2)h+='<div class="lab">Целина</div><div class="chips">'+chip('setOpt','sub','A',p.sub,'2А','без прелаза')+chip('setOpt','sub','B',p.sub,'2Б','са прелазом')+chip('setOpt','sub','all',p.sub,'2А + 2Б','све заједно')+'</div>';
   h+='<div class="lab">Врста задатака</div><div class="chips">'+chip('setOpt','kind','mixed',p.kind,'Мешано','допуњавање на крају')+chip('setOpt','kind','calc',p.kind,'Само рачунање')+chip('setOpt','kind','fill',p.kind,'Само допуњавање','3 + __ = 7')+'</div>';
-  if(l>=4)h+='<div class="lab">Приказ задатка</div><div class="chips">'+chip('setOpt','view','h',p.view,'Водоравно','27 + 15')+chip('setOpt','view','v',p.view,'Вертикално','писмено')+chip('setOpt','view','m',p.view,'Мешано')+'</div>';
+  if(l>=6)h+='<div class="lab">Таблица</div><div class="chips">'+chip('setOpt','table','all',p.table||'all','Све таблице')+[2,3,4,5,6,7,8,9,10].map(function(n){return chip('setOpt','table',String(n),p.table||'all',n);}).join('')+'</div>';
+  if(l===4||l===5)h+='<div class="lab">Приказ задатка</div><div class="chips">'+chip('setOpt','view','h',p.view,'Водоравно','27 + 15')+chip('setOpt','view','v',p.view,'Вертикално','писмено')+chip('setOpt','view','m',p.view,'Мешано')+'</div>';
   h+='<button class="btn g full" style="margin-top:16px;font-size:24px" data-act="startLevel">▶ ПОЧНИ</button></div>';
   h+='<div class="card"><h2>📊 Мој напредак</h2>'+statsGrid(l)+'</div>';
   return h;
 }
 function viewStats(){
   var h='<div class="top"><button class="back" data-act="goHome">← НАЗАД</button><span class="pill">⭐ '+D.stars+'</span></div><h2 style="text-align:center">📊 ПРЕГЛЕД РЕЗУЛТАТА</h2>';
-  for(var i=1;i<=5;i++)h+='<div class="card" style="border-left:10px solid '+LV[i].c+'"><b style="font-size:20px">'+LV[i].emoji+' НИВО '+i+' – '+LV[i].short+' '+(mastered(i)?'✅':'')+medalEmo(D.levels[i].medal)+'</b><div class="bar" style="--c:'+LV[i].c+';margin:8px 0"><i style="width:'+Math.min(100,D.levels[i].correct)+'%"></i></div>'+statsGrid(i)+'</div>';
+  for(var i=1;i<=NL;i++)h+='<div class="card" style="border-left:10px solid '+LV[i].c+'"><b style="font-size:20px">'+LV[i].emoji+' НИВО '+i+' – '+LV[i].short+' '+(mastered(i)?'✅':'')+medalEmo(D.levels[i].medal)+'</b><div class="bar" style="--c:'+LV[i].c+';margin:8px 0"><i style="width:'+Math.min(100,D.levels[i].correct)+'%"></i></div>'+statsGrid(i)+'</div>';
   h+='<div class="card"><div class="grid"><div class="stat"><b>'+D.streakAwards+'</b><span>награда за низ</span></div><div class="stat"><b>'+D.mastered+'</b><span>савладаних грешака</span></div><div class="stat"><b>'+Object.keys(D.mistakes).length+'</b><span>активних грешака</span></div></div></div>';
   h+='<div class="row" style="justify-content:center"><button class="btn r" data-act="resetAsk">🗑 РЕСЕТУЈ РЕЗУЛТАТЕ</button></div>';
   return h;
@@ -444,7 +483,7 @@ function viewMistakes(){
   if(!mk.length)h+='<div class="card" style="text-align:center"><div class="res-emo">🎉</div><h2>НЕМА ГРЕШАКА!</h2><p class="hint">Настави да вежбаш – нове грешке ће се овде појавити.</p></div>';
   else{
     h+='<button class="btn g full" style="font-size:24px" data-act="startMistakes">▶ ТРЕНИРАЈ МОЈЕ ГРЕШКЕ</button>';
-    for(var l=1;l<=5;l++){
+    for(var l=1;l<=NL;l++){
       var li=mk.filter(function(m){return m.level===l;});if(!li.length)continue;
       h+='<div class="card" style="border-left:10px solid '+LV[l].c+'"><b>'+LV[l].emoji+' НИВО '+l+' ('+li.length+')</b><div>'+li.map(function(m){return '<span class="mist">'+eqText(m)+'<small>✗'+m.wrongs+'</small></span>';}).join('')+'</div></div>';
     }
@@ -454,12 +493,12 @@ function viewMistakes(){
 }
 function eqText(t){
   var a=t.blank==='a'?'__':t.a,b=t.blank==='b'?'__':t.b,r=t.blank==='res'?'?':t.res;
-  return a+' '+(t.op==='-'?'−':'+')+' '+b+' = '+r;
+  return a+' '+opSym(t.op)+' '+b+' = '+r;
 }
 function viewDaily(){
-  var h='<div class="top"><button class="back" data-act="goHome">← НАЗАД</button><span class="pill">📅 '+dayStreak()+' заредом</span></div><h2 style="text-align:center">📅 ДНЕВНИ ТРЕНИНГ</h2><p class="sub">Мешани задаци из свих пет нивоа, укључујући твоје слабе комбинације.</p>';
+  var h='<div class="top"><button class="back" data-act="goHome">← НАЗАД</button><span class="pill">📅 '+dayStreak()+' заредом</span></div><h2 style="text-align:center">📅 ДНЕВНИ ТРЕНИНГ</h2><p class="sub">Мешани задаци из изабраних нивоа, укључујући твоје слабе комбинације.</p>';
   var dr=D.daily[dstr()];
-  h+='<div class="card" style="text-align:center"><div class="lab" style="margin-top:0">Колико задатака данас?</div><div class="chips" style="justify-content:center">'+[20,25,30].map(function(n){return chip('setDailyTarget','k',n,D.dailyTarget,n);}).join('')+'</div>';
+  h+='<div class="card" style="text-align:center"><div class="lab" style="margin-top:0">Колико задатака данас?</div><div class="chips" style="justify-content:center">'+[20,25,30].map(function(n){return chip('setDailyTarget','k',n,D.dailyTarget,n);}).join('')+'</div><div class="lab">Нивои у тренингу</div><div class="chips" style="justify-content:center">'+chip('setDailyLevels','k',5,D.dailyLevels===7?7:5,'Нивои 1–5','сабирање и одузимање')+chip('setDailyLevels','k',7,D.dailyLevels===7?7:5,'Нивои 1–7','са таблицом множења и дељења')+'</div>';
   h+='<div class="hint" style="margin:10px 0">'+(dr&&dr.solved?'Данас: '+dr.correct+' тачно од '+dr.solved+(dr.done?' · ✅ тренинг завршен':''):'Данас још ниси вежбао/ла.')+'</div><button class="btn g full" style="font-size:24px" data-act="startDaily">▶ ПОЧНИ ДНЕВНИ ТРЕНИНГ</button></div>';
   var days=[],d=new Date();d.setDate(d.getDate()-13);
   for(var i=0;i<14;i++){var k=dstr(d),r=D.daily[k];days.push({lab:String(d.getDate()).padStart(2,'0')+'.'+String(d.getMonth()+1).padStart(2,'0'),r:r});d.setDate(d.getDate()+1);}
@@ -495,7 +534,7 @@ function vertHTML(t,inp){
 function eqHTML(t){
   var a=t.blank==='a'?'<span class="blank">?</span>':t.a,b=t.blank==='b'?'<span class="blank">?</span>':t.b,r=t.blank==='res'?'?':t.res;
   if(t.blank==='res')r='<span class="blank">?</span>';
-  return '<div class="eq">'+a+' '+(t.op==='-'?'−':'+')+' '+b+' = '+r+'</div>';
+  return '<div class="eq">'+a+' '+opSym(t.op)+' '+b+' = '+r+'</div>';
 }
 function taskHTML(){
   var t=S.task;
@@ -553,10 +592,11 @@ function act(a,ds){
     case 'goHome':S=null;view='home';modal=null;render();persist();break;
     case 'openLevel':setup={level:+ds.l};view='level';render();break;
     case 'setOpt':{var p=prefs(setup.level);p[ds.k]=(ds.k==='count')?+ds.v:ds.v;persist();render();break;}
-    case 'startLevel':{var l=setup.level,pp=prefs(l);startSession({type:pp.mode==='challenge'?'challenge':'free',level:l,sub:l===2?pp.sub:null,kind:pp.kind,view:l>=4?pp.view:'h',total:pp.mode==='challenge'?pp.count:null});break;}
+    case 'startLevel':{var l=setup.level,pp=prefs(l);startSession({type:pp.mode==='challenge'?'challenge':'free',level:l,sub:l===2?pp.sub:null,kind:pp.kind,view:(l===4||l===5)?pp.view:'h',table:l>=6&&pp.table&&pp.table!=='all'?+pp.table:null,total:pp.mode==='challenge'?pp.count:null});break;}
     case 'openDaily':view='daily';render();break;
     case 'setDailyTarget':D.dailyTarget=+ds.v;persist();render();break;
-    case 'startDaily':{var n=D.dailyTarget,plan=[];for(var i=0;i<n;i++)plan.push(1+i%5);shuffle(plan);startSession({type:'daily',plan:plan,total:n,sub:'all',kind:'mixed',view:'m'});break;}
+    case 'setDailyLevels':D.dailyLevels=+ds.v;persist();render();break;
+    case 'startDaily':{var n=D.dailyTarget,nl=D.dailyLevels===7?7:5,plan=[];for(var i=0;i<n;i++)plan.push(1+i%nl);shuffle(plan);startSession({type:'daily',plan:plan,total:n,sub:'all',kind:'mixed',view:'m'});break;}
     case 'openMistakes':view='mistakes';render();break;
     case 'startMistakes':if(Object.keys(D.mistakes).length)startSession({type:'mistakes',view:'m',sub:'all'});break;
     case 'clearMistakesAsk':ask('ОБРИСАТИ ЛИСТУ?','Све сачуване грешке биће обрисане.','clearMistakes','ОБРИШИ');break;
@@ -577,6 +617,7 @@ function act(a,ds){
       else if(r.type==='mistakes'){if(Object.keys(D.mistakes).length)act('startMistakes',{});else{S=null;view='mistakes';render();}}
       else{setup={level:r.level};act('startLevel',{});}
       break;}
+    case 'install':if(deferredPrompt){var dp=deferredPrompt;deferredPrompt=null;dp.prompt();if(dp.userChoice)dp.userChoice.then(function(){render();});}break;
     case 'toggleSound':D.sound=!D.sound;persist();render();break;
   }
   if(a==='modalNo'||a==='endYes'||a==='clearMistakes')modal=null,renderModal();
